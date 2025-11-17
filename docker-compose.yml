@@ -1,0 +1,41 @@
+services:
+  db:
+    image: postgres:16-alpine
+    # container_name: npg-db
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: app
+    ports:
+      - "5432:5432"
+    volumes:
+      - dbdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d app"]
+      interval: 3s
+      timeout: 3s
+      retries: 15
+
+  web:
+    build:
+      context: ./web
+      dockerfile: Dockerfile
+    # container_name: npg-web
+    # Prisma not used in Lab 1, but env won't hurt; you can remove if you like
+    environment:
+      DATABASE_URL: postgres://postgres:postgres@db:5432/app?schema=public
+      NODE_ENV: development
+    ports:
+      - "3000:3000"
+      - "5555:5555"   # <— ADD THIS
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - ./web:/app
+      - /app/node_modules
+    # ✅ No prisma here, and use npm so next is found via node_modules/.bin
+    command: npm run dev
+
+volumes:
+  dbdata:
