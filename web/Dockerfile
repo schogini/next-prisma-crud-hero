@@ -8,6 +8,7 @@
 # COPY . .
 
 # EXPOSE 3000
+
 FROM node:20-bookworm
 
 WORKDIR /app
